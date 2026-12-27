@@ -47,7 +47,8 @@ messages:
       reload: "&f/slimefuncoreprotect reload &7- &fReloads the plugin."
       version: "&f/slimefuncoreprotect version &7- &fShows the plugin version."
       inspect: "&f/slimefuncoreprotect inspect &7- &fInspects the logs."
-      lookup: "&f/slimefuncoreprotect lookup &7- &fLooks up logs."
+      lookup: "&f/slimefuncoreprotect lookup <conditions...> &7- &fLooks up logs."
+      rollback: "&f/slimefuncoreprotect rollback <conditions...> &7- &fRolls back logs, accepts the same arguments as lookup."
       delete: "&f/slimefuncoreprotect delete time:<time> &7- &fDelete logs older than <time>."
       page: "&f/slimefuncoreprotect page <page> &7- &fDisplays logs on a specific page."
     reload:
@@ -67,6 +68,63 @@ messages:
       not-allowed-action: "{section} section is not allowed for {action} action."
       not-player-for-radius-section: "You must be a player to use radius section."
       no-logs-found: "No logs found."
+    rollback:
+      # {argument} = the argument that could not be parsed
+      invalid-argument: "&cInvalid argument: {argument}"
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      already-rolled-back: "&7[Rollback] Skipped {action} by {player} at {location}: already rolled back."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      unsupported-action: "&e[Rollback] Skipped {action} by {player} at {location}: this action cannot be rolled back."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      unknown-location: "&c[Rollback] Failed to roll back {action} by {player}: the logged location is unknown."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {id} = the Slimefun item id
+      unknown-item: "&c[Rollback] Failed to roll back {action} by {player} at {location}: unknown Slimefun item {id}."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      block-mismatch: "&c[Rollback] Failed to roll back {action} by {player} at {location}: the block there is no longer {item} ({id})."
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      # {location} = the block location of the action
+      # {player} = the player who did the action
+      removed-block: "&a[Rollback] Removed placed block {item} ({id}) at {location}, placed by {player}."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      location-occupied: "&c[Rollback] Failed to roll back {action} by {player} at {location}: the location is occupied, cannot restore {item} ({id})."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      not-placeable: "&c[Rollback] Failed to roll back {action} by {player} at {location}: {item} ({id}) is not a placeable block."
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      # {location} = the block location of the action
+      # {player} = the player who did the action
+      restored-block: "&a[Rollback] Restored broken block {item} ({id}) at {location}, broken by {player}."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {message} = the error message
+      error: "&c[Rollback] Failed to roll back {action} by {player} at {location}: {message}"
+      # {total} = number of matched logs
+      # {success} = number of rolled back logs
+      # {skipped} = number of skipped logs
+      # {failed} = number of failed logs
+      summary: "&b[Rollback] Done: &a{success} rolled back&b, &e{skipped} skipped&b, &c{failed} failed&b (out of {total} logs)."
     page:
       page-number-required: "You must specify a page number!"
       # {page} = the page number entered by the user

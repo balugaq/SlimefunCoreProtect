@@ -1,0 +1,38 @@
+# Permission settings for every subcommand.
+#
+# basePermission:
+#   op   - only operators (and the console) can use the command.
+#   none - everyone can use the command.
+#
+# extraPermission:
+#   A list of permission nodes. The sender must have ALL of them.
+#   Example:
+#     extraPermission:
+#       - slimefuncoreprotect.inspect
+#
+# Missing entries are added back automatically when the plugin (re)loads.
+commands:
+  help:
+    basePermission: op
+    extraPermission: []
+  reload:
+    basePermission: op
+    extraPermission: []
+  version:
+    basePermission: op
+    extraPermission: []
+  inspect:
+    basePermission: op
+    extraPermission: []
+  lookup:
+    basePermission: op
+    extraPermission: []
+  rollback:
+    basePermission: op
+    extraPermission: []
+  page:
+    basePermission: op
+    extraPermission: []
+  delete:
+    basePermission: op
+    extraPermission: []

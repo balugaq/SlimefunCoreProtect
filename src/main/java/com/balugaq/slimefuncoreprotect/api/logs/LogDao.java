@@ -31,6 +31,18 @@ public class LogDao {
         }
     }
 
+    public static void updateLogStatus(@NotNull LogEntry log) {
+        String sql = "UPDATE user_logs SET status = ? WHERE id = ?";
+        try (Connection conn = DatabaseManager.getDataSource().getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, log.getStatus());
+            pstmt.setInt(2, log.getId());
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     public static void insertLog(String user, Timestamp time, String action, String location, String slimefunId) {
         String sql = "INSERT INTO user_logs (user, time, action, location, slimefun_id, other_data, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseManager.getDataSource().getConnection();
@@ -87,9 +99,9 @@ public class LogDao {
             conditions.add("location = ?");
             params.add(sections.get("location:"));
         }
-        if (sections.containsKey("slimefun_id:")) {
+        if (sections.containsKey("slimefunid:")) {
             conditions.add("slimefun_id = ?");
-            params.add(sections.get("slimefun_id:"));
+            params.add(sections.get("slimefunid:"));
         }
 
         // 动态拼接WHERE
@@ -97,6 +109,8 @@ public class LogDao {
             sql.append(" WHERE ");
             sql.append(String.join(" AND ", conditions));
         }
+        // Deterministic order so that the reversed result (newest first) is reliable, which rollback depends on.
+        sql.append(" ORDER BY id");
 
         Debug.log("SQL: " + sql.toString());
         Debug.log("Params: " + params.toString());
@@ -181,6 +195,7 @@ public class LogDao {
                     log.setLocation(rs.getString("location"));
                     log.setSlimefunId(rs.getString("slimefun_id"));
                     log.setOtherData(rs.getString("other_data"));
+                    log.setStatus(rs.getInt("status"));
                     logs.add(log);
                 }
             }
