@@ -11,3 +11,12 @@
 .classpath
 .project
 dependency-reduced-pom.xml
+
+# Added by mc-plugin-github-automation
+.workbuddy/
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!lib/*.jar
+run/
+server/
