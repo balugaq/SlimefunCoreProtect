@@ -47,7 +47,8 @@ messages:
       reload: "&f/slimefuncoreprotect reload &7- &f重新加载插件."
       version: "&f/slimefuncoreprotect version &7- &f显示插件版本."
       inspect: "&f/slimefuncoreprotect inspect &7- &f开始检查日志."
-      lookup: "&f/slimefuncoreprotect lookup &7- &f查找日志."
+      lookup: "&f/slimefuncoreprotect lookup <条件...> &7- &f查找日志."
+      rollback: "&f/slimefuncoreprotect rollback <条件...> &7- &f回滚日志, 参数与 lookup 相同."
       delete: "&f/slimefuncoreprotect delete time:<time> &7- &f删除日志."
       page: "&f/slimefuncoreprotect page <page> &7- &f显示指定页码的日志."
     reload:
@@ -67,6 +68,63 @@ messages:
       not-allowed-action: "{section} 选项不能通过 {action} 操作!"
       not-player-for-radius-section: "仅玩家能使用 radius 选项!"
       no-logs-found: "没有找到任何日志!"
+    rollback:
+      # {argument} = the argument that could not be parsed
+      invalid-argument: "&c无效的参数: {argument}"
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      already-rolled-back: "&7[回滚] 已跳过 {player} 在 {location} 的 {action}: 该操作已被回滚过."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      unsupported-action: "&e[回滚] 已跳过 {player} 在 {location} 的 {action}: 该操作无法回滚."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      unknown-location: "&c[回滚] 无法回滚 {player} 的 {action}: 日志中没有有效的位置信息."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {id} = the Slimefun item id
+      unknown-item: "&c[回滚] 无法回滚 {player} 在 {location} 的 {action}: 未知的粘液物品 {id}."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      block-mismatch: "&c[回滚] 无法回滚 {player} 在 {location} 的 {action}: 该位置的方块已不再是 {item} ({id})."
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      # {location} = the block location of the action
+      # {player} = the player who did the action
+      removed-block: "&a[回滚] 已移除 {player} 放置在 {location} 的方块 {item} ({id})."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      location-occupied: "&c[回滚] 无法回滚 {player} 在 {location} 的 {action}: 该位置已被占用, 无法恢复 {item} ({id})."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      not-placeable: "&c[回滚] 无法回滚 {player} 在 {location} 的 {action}: {item} ({id}) 不是可放置的方块."
+      # {item} = the Slimefun item name
+      # {id} = the Slimefun item id
+      # {location} = the block location of the action
+      # {player} = the player who did the action
+      restored-block: "&a[回滚] 已恢复 {player} 在 {location} 破坏的方块 {item} ({id})."
+      # {action} = the logged action
+      # {player} = the player who did the action
+      # {location} = the block location of the action
+      # {message} = the error message
+      error: "&c[回滚] 回滚 {player} 在 {location} 的 {action} 时出错: {message}"
+      # {total} = number of matched logs
+      # {success} = number of rolled back logs
+      # {skipped} = number of skipped logs
+      # {failed} = number of failed logs
+      summary: "&b[回滚] 完成: &a已回滚 {success} 条&b, &e跳过 {skipped} 条&b, &c失败 {failed} 条&b (共 {total} 条日志)."
     page:
       page-number-required: "页码参数不能为空!"
       # {page} = the page number entered by the user

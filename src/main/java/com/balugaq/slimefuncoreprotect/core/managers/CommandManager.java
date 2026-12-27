@@ -12,6 +12,7 @@ import com.balugaq.slimefuncoreprotect.core.commands.subcommands.InspectCommand;
 import com.balugaq.slimefuncoreprotect.core.commands.subcommands.LookupCommand;
 import com.balugaq.slimefuncoreprotect.core.commands.subcommands.PageCommand;
 import com.balugaq.slimefuncoreprotect.core.commands.subcommands.ReloadCommand;
+import com.balugaq.slimefuncoreprotect.core.commands.subcommands.RollbackCommand;
 import com.balugaq.slimefuncoreprotect.core.commands.subcommands.VersionCommand;
 import com.balugaq.slimefuncoreprotect.core.listeners.MenuListener;
 import com.balugaq.slimefuncoreprotect.implementation.SlimefunCoreProtect;
@@ -111,7 +112,13 @@ public class CommandManager implements TabExecutor {
             case "+item" -> Action.PICKUP_ITEM;
             case "?use" -> Action.INTERACT_ITEM;
             case "?drag" -> Action.MENU_DRAG;
-            default -> Action.valueOf(actionStr.toUpperCase());
+            default -> {
+                Action action = Action.of(actionStr);
+                if (action == null) {
+                    throw new IllegalArgumentException("Unknown action: " + actionStr);
+                }
+                yield action;
+            }
         };
     }
 
@@ -310,10 +317,12 @@ public class CommandManager implements TabExecutor {
     }
 
     public void setup() {
+        subCommands.clear();
         subCommands.add(new HelpCommand(plugin));
         subCommands.add(new ReloadCommand(plugin));
         subCommands.add(new VersionCommand(plugin));
         subCommands.add(new LookupCommand(plugin));
+        subCommands.add(new RollbackCommand(plugin));
         subCommands.add(new PageCommand(plugin));
         subCommands.add(new DeleteCommand(plugin));
         subCommands.add(new InspectCommand(plugin));
@@ -331,38 +340,67 @@ public class CommandManager implements TabExecutor {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (!sender.isOp()) {
+        SubCommand target = defaultCommand;
+        for (SubCommand subCommand : subCommands) {
+            if (subCommand.canCommand(sender, command, label, args)) {
+                target = subCommand;
+                break;
+            }
+        }
+
+        if (!hasPermission(sender, target.getName())) {
             sender.sendMessage(Lang.getMessage("commands.no-permission"));
             return true;
         }
 
-        for (SubCommand subCommand : subCommands) {
-            if (subCommand.canCommand(sender, command, label, args)) {
-                Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-                    subCommand.onCommand(sender, command, label, args);
-                });
-                return true;
-            }
+        final SubCommand finalTarget = target;
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            finalTarget.onCommand(sender, command, label, args);
+        });
+        return true;
+    }
+
+    /**
+     * Checks whether the sender is allowed to use the given subcommand, according to {@code permissions.yml}.
+     *
+     * @param sender  the command sender
+     * @param command the subcommand name
+     * @return {@code true} if the sender is allowed
+     */
+    public static boolean hasPermission(@NotNull CommandSender sender, @Nullable String command) {
+        PermissionManager permissionManager = SlimefunCoreProtect.getInstance().getPermissionManager();
+        if (permissionManager == null || command == null) {
+            // Fall back to the historical behaviour.
+            return sender.isOp();
         }
 
-        return defaultCommand.onCommand(sender, command, label, args);
+        return permissionManager.hasPermission(sender, command);
     }
 
     @Nullable
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String @NotNull [] args) {
-        List<String> subCommandNames = subCommands.stream().map(SubCommand::getName).toList();
         if (args.length <= 1) {
+            List<String> subCommandNames = new ArrayList<>();
+            for (SubCommand subCommand : subCommands) {
+                if (hasPermission(sender, subCommand.getName())) {
+                    subCommandNames.add(subCommand.getName());
+                }
+            }
             return subCommandNames;
         }
 
-        List<String> completions = new ArrayList<>();
         for (SubCommand subCommand : subCommands) {
-            List<String> subCompletion = subCommand.onTabComplete(sender, command, label, args);
-            if (subCompletion != null) {
-                completions.addAll(subCompletion);
+            if (subCommand.canCommand(sender, command, label, args)) {
+                if (!hasPermission(sender, subCommand.getName())) {
+                    return new ArrayList<>();
+                }
+
+                List<String> completion = subCommand.onTabComplete(sender, command, label, args);
+                return completion == null ? new ArrayList<>() : completion;
             }
         }
-        return completions;
+
+        return new ArrayList<>();
     }
 }

@@ -6,6 +6,7 @@ import com.balugaq.slimefuncoreprotect.core.managers.CommandManager;
 import com.balugaq.slimefuncoreprotect.core.managers.ConfigManager;
 import com.balugaq.slimefuncoreprotect.core.managers.IntegrationManager;
 import com.balugaq.slimefuncoreprotect.core.managers.ListenerManager;
+import com.balugaq.slimefuncoreprotect.core.managers.PermissionManager;
 import com.balugaq.slimefuncoreprotect.core.services.LocalizationService;
 import io.github.thebusybiscuit.slimefun4.api.SlimefunAddon;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.updater.BlobBuildUpdater;
@@ -39,6 +40,8 @@ public class SlimefunCoreProtect extends JavaPlugin implements SlimefunAddon {
     private ListenerManager listenerManager;
     @Getter
     private LocalizationService localizationService;
+    @Getter
+    private PermissionManager permissionManager;
 
     @Override
     public void onEnable() {
@@ -54,6 +57,8 @@ public class SlimefunCoreProtect extends JavaPlugin implements SlimefunAddon {
         localizationService.addLanguage(getConfigManager().getLanguage());
         getLogger().info("Loading default language... (zh-CN)");
         localizationService.addLanguage(DEFAULT_LANGUAGE);
+        getLogger().info("Loading permissions...");
+        permissionManager = new PermissionManager(this);
         getLogger().info("Loading integrations...");
         integrationManager = new IntegrationManager(this);
         getLogger().info("Loading database...");

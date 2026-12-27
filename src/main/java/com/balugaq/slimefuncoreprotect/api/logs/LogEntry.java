@@ -14,7 +14,7 @@ import java.sql.Timestamp;
 @ToString
 @Data
 public class LogEntry {
-    private static int BIT_MASK_ROLLBACKED = 1; // underline the message if it was rolled back
+    public static final int BIT_MASK_ROLLBACKED = 1; // underline the message if it was rolled back
     private int id;
     private String player;
     private Timestamp time;
@@ -43,6 +43,10 @@ public class LogEntry {
 
     public boolean isRolledBack() {
         return (status & BIT_MASK_ROLLBACKED) != 0;
+    }
+
+    public void markRolledBack() {
+        this.status |= BIT_MASK_ROLLBACKED;
     }
 
     public void setTime(long time) {

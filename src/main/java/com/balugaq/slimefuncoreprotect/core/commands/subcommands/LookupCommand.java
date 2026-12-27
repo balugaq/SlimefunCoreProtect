@@ -74,8 +74,14 @@ public class LookupCommand extends SubCommand {
     @Nullable
     public static Action getAction(String @NotNull [] args) {
         for (String arg : args) {
-            if (arg.equals("action:")) {
-                return Action.valueOf(arg.replace("action:", "").trim());
+            if (arg.startsWith("action:")) {
+                String value = arg.substring("action:".length()).trim();
+                try {
+                    return CommandManager.unhumanizeAction(value);
+                } catch (IllegalArgumentException e) {
+                    Debug.debug("Invalid action: " + value);
+                    return null;
+                }
             }
         }
 
@@ -280,6 +286,13 @@ public class LookupCommand extends SubCommand {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String @NotNull [] args) {
+        return completeArguments(sender, args);
+    }
+
+    /**
+     * Shared tab completion for {@code /sco lookup} and {@code /sco rollback}, since both accept the same arguments.
+     */
+    public static @NotNull List<String> completeArguments(CommandSender sender, String @NotNull [] args) {
         Set<String> phase1 = new HashSet<>();
         Set<String> contains = new HashSet<>();
         for (String arg : args) {
