@@ -4,7 +4,7 @@
 
 [versions]
 # Core
-spigot-api = "1.20-R0.1-SNAPSHOT"   # 原 pom: org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT (provided)
+spigot-api = "26.4.1-R0.1-SNAPSHOT"   # 原 pom: org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT (provided)
 slimefun4 = "2025.1"                 # 原 pom: com.github.SlimefunGuguProject:Slimefun4:38953fe13a (JitPack 404) → 2025.1
 # Tools etc.
 bstats = "3.2.1"                     # 原 pom: 3.0.2 (compile)
